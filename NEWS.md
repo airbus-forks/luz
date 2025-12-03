@@ -1,11 +1,16 @@
 # luz (development version)
 
+# luz 0.5.1
+
+* fixed a bug preventing additional arguments passed to `predict` to be forwarded to `model$predict` (#157)
+
+# luz 0.5.0
+
 * Added mixed precision callback. (#127)
 * Added support for torch iterable datasets. (#135)
 * Fixed a bug when trying to resume models trained with learning rate schedulers. (#137)
 * Added support for learning rate schedulers that take the current loss as arguments. (#140)
 * Added French translation of luz messages. (@cregouby #148)
-
 
 # luz 0.4.0
 

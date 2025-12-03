@@ -187,7 +187,7 @@ get_opt_hparams <- function(module) {
 #'   `data` will be used for validation.
 #'
 #' @param accelerator (accelerator, optional) An optional [accelerator()] object
-#'   used to configure device placement of the components like [nn_module]s,
+#'   used to configure device placement of the components like [torch::nn_module]s,
 #'   optimizers and batches of data.
 #'
 #' @param verbose (logical, optional) An optional boolean value indicating if
@@ -396,10 +396,12 @@ predict.luz_module_fitted <- function(object, newdata, ..., callbacks = list(),
   )
 
   pars <- rlang::list2(...)
-  if (is.null(pars$stack))
+  if (is.null(pars$stack)) {
     stack <- TRUE
-  else
+  } else {
     stack <- pars$stack
+    pars$stack <- NULL # pop from this list
+  }
 
   predict_fn <- if (is.null(ctx$model$predict)) ctx$model else ctx$model$predict
 
@@ -416,7 +418,7 @@ predict.luz_module_fitted <- function(object, newdata, ..., callbacks = list(),
         coro::loop(for(batch in ctx$data) {
           ctx$batch <- batch
           ctx$call_callbacks("on_predict_batch_begin")
-          ctx$pred[[length(ctx$pred) + 1]] <- do.call(predict_fn, list(ctx$input))
+          ctx$pred[[length(ctx$pred) + 1]] <- do.call(predict_fn, rlang::list2(ctx$input, !!!pars))
           ctx$call_callbacks("on_predict_batch_end")
         })
       }
@@ -605,7 +607,7 @@ get_metrics.luz_module_evaluation <- function(object, ...) {
 
 can_use_mps <- function() {
   arch <- Sys.info()["machine"]
-  "arm64" %in% arch && torch::backends_mps_is_available()
+  identical(Sys.getenv("LUZ_DISABLE_MPS", "FALSE"), "FALSE") && "arm64" %in% arch && torch::backends_mps_is_available()
 }
 
 enable_mps_fallback <- function() {
